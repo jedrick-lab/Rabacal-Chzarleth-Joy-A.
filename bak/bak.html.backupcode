@@ -1,0 +1,569 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indigenous Heritage | HARURUTT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Cinzel:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #120b08;
+            --surface: rgba(255,255,255,0.08);
+            --surface-strong: rgba(255,255,255,0.14);
+            --text: #f3ece2;
+            --muted: #c9b8a6;
+            --gold: #d4af37;
+            --terra: #d16e39;
+            --forest: #2c4d34;
+            --cream: #f6eee3;
+            --shadow: 0 28px 80px rgba(0,0,0,0.35);
+            --radius: 28px;
+            --progress-bg: rgba(255,255,255,0.08);
+            --progress-thumb: rgba(212,175,55,0.95);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at top, rgba(212,175,55,0.12), transparent 28%),
+                        linear-gradient(180deg, #1a110d 0%, #140b07 100%);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 25%),
+                              repeating-linear-gradient(45deg, rgba(255,255,255,0.03), rgba(255,255,255,0.03) 1px, transparent 1px, transparent 16px);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.7;
+        }
+        .page { position: relative; z-index: 1; }
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 1.15rem 3rem;
+            background: rgba(10,7,5,0.28);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            transition: transform 0.4s ease, background 0.4s ease, padding 0.3s ease;
+        }
+        nav.scrolled { background: rgba(10,7,5,0.92); padding: 0.85rem 2rem; }
+        .logo { font-family: 'Cinzel', serif; letter-spacing: 0.2em; color: var(--gold); font-size: 1rem; }
+        .menu { display: flex; gap: 1.5rem; list-style: none; }
+        .nav-actions { display: flex; align-items: center; gap: 1rem; }
+        .menu a, .github-link {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            position: relative;
+        }
+        .menu a::after { content: ''; position: absolute; left: 0; bottom: -6px; width: 0; height: 2px; background: linear-gradient(90deg, var(--gold), var(--terra)); transition: width 0.25s ease; }
+        .menu a:hover::after { width: 100%; }
+        .github-link {
+            padding: 0.9rem 1.4rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.16);
+            background: rgba(255,255,255,0.06);
+            box-shadow: 0 18px 42px rgba(212,175,55,0.12);
+            transition: transform 0.35s ease, background 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+        }
+        .github-link:hover {
+            transform: translateY(-3px);
+            background: rgba(212,175,55,0.16);
+            box-shadow: 0 24px 60px rgba(212,175,55,0.18);
+            border-color: rgba(212,175,55,0.35);
+        }
+        .hero {
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+            display: grid;
+            align-items: center;
+            padding-top: 5rem;
+        }
+        .hero-slide,
+        .hero-overlay { position: absolute; inset: 0; }
+        .hero-slide { display: grid; grid-template-columns: repeat(3, 1fr); transform-style: preserve-3d; perspective: 1500px; }
+        .hero-slide .slide {
+            position: relative;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center calc(50% + var(--parallax, 0px));
+            opacity: 0;
+            transform: scale(1.08);
+            transition: opacity 1.4s ease, transform 1.4s ease, background-position 1.4s ease;
+        }
+        .hero-slide .slide.active { opacity: 1; transform: scale(1); }
+        .hero-slide .slide::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(12,8,6,0.16) 0%, rgba(10,7,5,0.78) 70%);
+        }
+        .hero-overlay { z-index: 1; background: radial-gradient(circle at top, rgba(255,255,255,0.06), transparent 22%), linear-gradient(180deg, rgba(5,4,3,0.05), rgba(5,4,3,0.7)); pointer-events: none; mix-blend-mode: screen; }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            text-align: center;
+        }
+        .hero-badge {
+            display: inline-flex;
+            padding: 0.7rem 1.35rem;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 999px;
+            color: var(--gold);
+            font-size: 0.82rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            box-shadow: inset 0 0 12px rgba(255,255,255,0.05);
+            backdrop-filter: blur(8px);
+        }
+        .hero-title { font-family: 'Playfair Display', serif; font-size: clamp(3rem, 7vw, 6rem); line-height: 0.95; letter-spacing: -0.04em; margin-bottom: 1.4rem; text-shadow: 0 30px 80px rgba(0,0,0,0.45); }
+        .hero-title span { display: block; color: #fff; }
+        .hero-copy { max-width: 720px; margin: 0 auto 2rem; font-size: 1.05rem; line-height: 1.9; color: rgba(243,236,227,0.94); }
+        .hero-actions { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+        .hero-actions a { display: inline-flex; align-items: center; justify-content: center; padding: 1rem 2rem; border-radius: 999px; border: 1px solid rgba(255,255,255,0.15); text-decoration: none; color: var(--text); font-weight: 600; background: rgba(255,255,255,0.06); transition: transform 0.35s ease, background 0.35s ease, box-shadow 0.35s ease; }
+        .hero-actions a:hover { transform: translateY(-4px); background: rgba(212,175,55,0.18); box-shadow: 0 18px 40px rgba(212,175,55,0.18); }
+        .particles { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+        .particle { position: absolute; border-radius: 50%; background: rgba(212,175,55,0.12); box-shadow: 0 0 40px rgba(212,175,55,0.22); animation: float 14s ease-in-out infinite; }
+        .particle:nth-child(1) { width: 120px; height: 120px; top: 18%; left: 10%; animation-duration: 16s; }
+        .particle:nth-child(2) { width: 60px; height: 60px; top: 30%; left: 78%; animation-duration: 12s; animation-delay: 1s; }
+        .particle:nth-child(3) { width: 90px; height: 90px; top: 65%; left: 22%; animation-duration: 18s; animation-delay: 2s; }
+        .particle:nth-child(4) { width: 45px; height: 45px; top: 55%; left: 85%; animation-duration: 10s; animation-delay: 0.5s; }
+        .particle:nth-child(5) { width: 75px; height: 75px; top: 78%; left: 55%; animation-duration: 20s; animation-delay: 3s; }
+        @keyframes float { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-20px) scale(1.05); } }
+        .section { position: relative; padding: 6rem 3rem; }
+        .section-title { font-family: 'Cinzel', serif; font-size: clamp(2.2rem, 4vw, 3.4rem); margin-bottom: 1rem; text-align: center; color: var(--cream); }
+        .section-divider { width: 130px; height: 2px; margin: 0.75rem auto 2.5rem; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+        .section-text { max-width: 820px; margin: 0 auto; text-align: center; color: var(--muted); line-height: 1.9; margin-bottom: 1.25rem; }
+        .intro-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; }
+        .intro-copy { display: grid; gap: 1.5rem; }
+        .intro-copy h2 { font-family: 'Playfair Display', serif; font-size: clamp(2.4rem, 4vw, 3.8rem); line-height: 1.02; color: #fff; }
+        .intro-copy p { font-size: 1rem; line-height: 1.9; color: rgba(243,236,227,0.92); }
+        .intro-image { position: relative; border-radius: 32px; overflow: hidden; box-shadow: var(--shadow); }
+        .intro-image img { width: 100%; height: 100%; object-fit: cover; object-position: center calc(50% + var(--parallax, 0px)); transition: object-position 0.5s ease; display: block; }
+        .intro-image::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 20%, rgba(18,12,9,0.85) 85%); }
+        .intro-tags { position: absolute; left: 1.5rem; bottom: 1.5rem; display: inline-flex; gap: 0.65rem; flex-wrap: wrap; }
+        .tag { padding: 0.65rem 1rem; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); color: var(--cream); font-size: 0.85rem; }
+        .history-layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 2rem; align-items: stretch; }
+        .history-panel { display: grid; gap: 1.5rem; }
+        .timeline-card { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 28px; padding: 2rem; backdrop-filter: blur(16px); box-shadow: var(--shadow); overflow: hidden; }
+        .timeline-card::before { content: ''; position: absolute; top: 0; left: 0; width: 6px; height: 100%; background: linear-gradient(180deg, var(--gold), var(--terra)); }
+        .timeline-card h3 { margin-bottom: 1rem; color: var(--cream); }
+        .timeline-card p { color: rgba(243,236,227,0.9); line-height: 1.85; }
+        .timeline-point { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+        .timeline-point span { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: rgba(212,175,55,0.18); color: var(--gold); font-weight: 700; }
+        .timeline-grid { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+        .timeline-item { padding: 1.8rem; border-radius: 24px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); transition: transform 0.3s ease; }
+        .timeline-item:hover { transform: translateY(-6px); }
+        .timeline-item h4 { margin-bottom: 0.75rem; color: var(--gold); }
+        .timeline-item p { color: rgba(243,236,227,0.92); line-height: 1.8; }
+        .history-slider { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+        .history-slide { position: relative; border-radius: 30px; overflow: hidden; min-height: 280px; cursor: pointer; transition: transform 0.4s ease, box-shadow 0.4s ease; }
+        .history-slide:hover { transform: translateY(-4px); box-shadow: 0 24px 60px rgba(0,0,0,0.16); }
+        .history-slide img { width: 100%; height: 100%; object-fit: cover; object-position: center calc(50% + var(--parallax, 0px)); transition: object-position 0.5s ease; }
+        .history-slide .overlay { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, rgba(12,8,6,0.9) 100%); display: flex; align-items: flex-end; padding: 1.5rem; }
+        .history-slide .label { color: #fff; font-weight: 600; font-size: 1.05rem; }
+        .social-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+        .social-card { position: relative; overflow: hidden; border-radius: 28px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(16px); padding: 2rem; box-shadow: var(--shadow); transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease; }
+        .social-card:hover { transform: translateY(-7px); border-color: rgba(212,175,55,0.28); box-shadow: 0 26px 70px rgba(212,175,55,0.14); }
+        .social-card h4 { margin-bottom: 1rem; color: var(--gold); }
+        .social-card p { color: rgba(243,236,227,0.9); line-height: 1.8; }
+        .social-icon { width: 58px; height: 58px; border-radius: 20px; display: grid; place-items: center; margin-bottom: 1.25rem; background: radial-gradient(circle at top left, rgba(212,175,55,0.22), rgba(255,255,255,0.05)); color: var(--gold); font-size: 1.25rem; }
+        .social-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+        .stat-box { padding: 2rem; border-radius: 28px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); }
+        .stat-label { color: var(--muted); text-transform: uppercase; letter-spacing: 0.18em; font-size: 0.8rem; margin-bottom: 0.75rem; }
+        .stat-number { font-family: 'Playfair Display', serif; font-size: clamp(2.4rem, 5vw, 4rem); color: var(--gold); line-height: 1; }
+        .political-split { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: stretch; }
+        .political-panel { position: relative; border-radius: 32px; overflow: hidden; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); box-shadow: var(--shadow); backdrop-filter: blur(18px); }
+        .political-panel .panel-inner { padding: 2rem; }
+        .political-panel h4 { margin-bottom: 1rem; color: var(--cream); }
+        .political-panel p { color: rgba(243,236,227,0.92); line-height: 1.85; margin-bottom: 1.25rem; }
+        .process-flow { display: grid; gap: 1rem; }
+        .process-step { padding: 1.5rem; border-radius: 24px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); transition: transform 0.3s ease; }
+        .process-step:hover { transform: translateY(-4px); }
+        .process-step h5 { margin-bottom: 0.75rem; color: var(--gold); }
+        .economy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+        .economy-card { position: relative; border-radius: 28px; overflow: hidden; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); padding: 2rem; box-shadow: var(--shadow); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .economy-card:hover { transform: translateY(-6px); box-shadow: 0 24px 60px rgba(212,175,55,0.14); }
+        .economy-card h4 { margin-bottom: 1rem; color: var(--gold); }
+        .economy-card p { color: rgba(243,236,227,0.9); line-height: 1.8; }
+        .economy-counters { display: grid; gap: 1rem; margin-top: 2rem; }
+        .counter { display: grid; gap: 0.65rem; padding: 1.75rem; border-radius: 26px; background: rgba(212,175,55,0.08); color: #fff; }
+        .counter span { font-size: 2rem; font-family: 'Playfair Display', serif; color: var(--gold); }
+        .counter small { color: rgba(243,236,227,0.84); }
+        .culture-gallery { display: grid; gap: 1.5rem; margin-top: 2rem; }
+        .gallery-masonry { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: minmax(260px, auto); gap: 1.5rem; }
+        .masonry-item { position: relative; border-radius: 26px; overflow: hidden; cursor: pointer; transition: transform 0.35s ease, box-shadow 0.35s ease, filter 0.35s ease; }
+        .masonry-item:hover { transform: translateY(-4px) scale(1.01); box-shadow: 0 24px 60px rgba(0,0,0,0.18); filter: brightness(1.02); }
+        .masonry-item img { width: 100%; height: 100%; object-fit: cover; object-position: center calc(50% + var(--parallax, 0px)); transition: object-position 0.5s ease; display: block; }
+        .masonry-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(9,6,4,0.88) 100%); display: flex; align-items: flex-end; padding: 1.5rem; color: #fff; }
+        .masonry-overlay span { font-size: 1rem; font-weight: 600; }
+        .religion-section { background: radial-gradient(circle at top, rgba(212,175,55,0.06), transparent 25%), linear-gradient(180deg, #0f0a07 0%, #150f0b 100%); padding: 6rem 3rem; }
+        .religion-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+        .religion-card { position: relative; overflow: hidden; border-radius: 32px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); box-shadow: var(--shadow); padding: 2rem; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .religion-card:hover { transform: translateY(-6px); box-shadow: 0 24px 60px rgba(212,175,55,0.14); }
+        .religion-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at top left, rgba(212,175,55,0.12), transparent 30%); pointer-events: none; }
+        .religion-card h4 { position: relative; z-index: 1; margin-bottom: 1rem; color: var(--cream); }
+        .religion-card p { position: relative; z-index: 1; line-height: 1.85; color: rgba(243,236,227,0.9); }
+        .religion-symbol { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 18px; background: rgba(212,175,55,0.18); color: var(--gold); margin-bottom: 1.25rem; }
+        .issues-layout { display: grid; gap: 1.5rem; }
+        .issue-hero { position: relative; border-radius: 32px; overflow: hidden; min-height: 320px; }
+        .issue-hero img { width: 100%; height: 100%; object-fit: cover; object-position: center calc(50% + var(--parallax, 0px)); transition: object-position 0.5s ease; }
+        .issue-hero .overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,7,5,0.15), rgba(14,9,7,0.85)); display: grid; place-items: center; padding: 2rem; color: #fff; text-align: center; }
+        .issue-hero h3 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 0.9rem; }
+        .issue-hero p { max-width: 680px; line-height: 1.9; color: rgba(255,255,255,0.9); }
+        .issue-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+        .issue-card { padding: 2rem; border-radius: 28px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); box-shadow: var(--shadow); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .issue-card:hover { transform: translateY(-6px); box-shadow: 0 24px 60px rgba(212,175,55,0.14); }
+        .issue-card h4 { margin-bottom: 1rem; color: var(--gold); }
+        .issue-card p { color: rgba(243,236,227,0.9); line-height: 1.85; }
+        .callout { margin-top: 2rem; padding: 2rem 2.5rem; border-radius: 28px; background: linear-gradient(135deg, rgba(212,175,55,0.12), rgba(212,175,55,0.02)); border: 1px solid rgba(212,175,55,0.16); display: grid; gap: 1rem; box-shadow: inset 0 0 35px rgba(255,255,255,0.05); }
+        .callout h4 { color: var(--cream); }
+        .callout p { color: rgba(243,236,227,0.93); line-height: 1.85; }
+        .signature { margin: 3rem auto 2rem; max-width: 780px; text-align: center; font-family: 'Playfair Display', serif; font-size: 1.45rem; color: var(--cream); letter-spacing: 0.02em; }
+        .modal { position: fixed; inset: 0; display: none; place-items: center; background: rgba(0,0,0,0.9); z-index: 1200; padding: 2rem; }
+        .modal.active { display: grid; }
+        .modal img { max-width: 100%; max-height: 100%; border-radius: 24px; box-shadow: var(--shadow); }
+        .card-detail-modal { position: fixed; inset: 0; display: none; place-items: center; background: rgba(0,0,0,0.9); z-index: 1210; padding: 2rem; }
+        .card-detail-modal.active { display: grid; }
+        .card-detail-panel { position: relative; width: min(720px, calc(100% - 3rem)); background: rgba(13,9,6,0.94); border: 1px solid rgba(255,255,255,0.16); border-radius: 32px; padding: 2.5rem; box-shadow: var(--shadow); backdrop-filter: blur(20px); }
+        .card-detail-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 3vw, 3rem); color: #fff; margin-bottom: 1rem; }
+        .card-detail-copy { color: rgba(243,236,227,0.92); line-height: 1.9; font-size: 1rem; }
+        .card-detail-modal .modal-close { top: 1.5rem; right: 1.5rem; }
+        .fade-up { opacity: 0; transform: translateY(28px); transition: opacity 0.8s ease, transform 0.8s ease; will-change: transform, opacity; }
+        .fade-up.visible { opacity: 1; transform: translateY(0); }
+        .scroll-progress {
+            position: fixed;
+            right: 2rem;
+            top: 15%;
+            width: 6px;
+            height: 70vh;
+            background: var(--progress-bg);
+            border-radius: 999px;
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+            z-index: 1100;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .scroll-progress .progress-bar {
+            width: 100%;
+            height: 0%;
+            background: linear-gradient(180deg, rgba(212,175,55,0.9), rgba(209,110,57,0.95));
+            border-radius: 999px;
+            transition: height 0.2s ease;
+        }
+        .parallax { --parallax: 0px; }
+        @media (max-width: 1100px) {
+            .intro-row, .history-layout, .political-split, .economy-grid, .social-grid, .religion-grid, .issues-layout { grid-template-columns: 1fr; }
+            .history-slider { grid-template-columns: 1fr; }
+            .gallery-masonry { grid-template-columns: repeat(6, 1fr); }
+            .gallery-masonry .masonry-item { grid-column: auto !important; grid-row: auto !important; }
+            .scroll-progress { display: none; }
+        }
+        @media (max-width: 820px) {
+            nav { padding: 0.9rem 1.4rem; }
+            .menu { gap: 1rem; }
+            .section { padding: 4.5rem 1.6rem; }
+            .hero-title { font-size: 3.4rem; }
+            .hero-actions { flex-direction: column; }
+            .gallery-masonry { grid-template-columns: repeat(4, 1fr); }
+            .gallery-masonry .masonry-item { grid-column: auto !important; grid-row: auto !important; }
+        }
+        @media (max-width: 600px) {
+            .menu { display: none; }
+            .nav-actions { margin-left: auto; }
+            .hero { padding-top: 4.5rem; }
+            .hero-title { font-size: 2.8rem; }
+            .intro-row, .history-layout, .political-split, .economy-grid, .social-grid, .religion-grid, .issues-layout { grid-template-columns: 1fr; }
+            .gallery-masonry { grid-template-columns: repeat(2, 1fr); }
+            .gallery-masonry .masonry-item { grid-column: auto !important; grid-row: auto !important; }
+            .footer-grid { grid-template-columns: 1fr; }
+            .scroll-progress { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <nav id="navbar">
+            <div class="logo">? HARURUTTJED</div>
+            <ul class="menu">
+                <li><a href="#hero">Home</a></li>
+                <li><a href="#history">History</a></li>
+                <li><a href="#social">Social</a></li>
+                <li><a href="#political">Political</a></li>
+                <li><a href="#economic">Economic</a></li>
+                <li><a href="#culture">Culture</a></li>
+                <li><a href="#religion">Religion</a></li>
+                <li><a href="#issues">Issues</a></li>
+            </ul>
+            <div class="nav-actions">
+                <a class="github-link" href="https://github.com/your-repo" target="_blank" rel="noopener">View on GitHub</a>
+            </div>
+        </nav>
+
+        <section class="hero" id="hero">
+            <div class="hero-slide">
+                <div class="slide active parallax" style="background-image: url('images/hero1.jpg');"></div>
+                <div class="slide parallax" style="background-image: url('images/hero2.jpg');"></div>
+                <div class="slide parallax" style="background-image: url('images/hero3.jpg');"></div>
+                <div class="slide parallax" style="background-image: url('images/hero4.jpg');"></div>
+            </div>
+            <div class="hero-overlay"></div>
+            <div class="particles">
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+            </div>
+            <div class="hero-content fade-up visible">
+                <div class="hero-badge">Cinematic Indigenous Heritage</div>
+                <h1 class="hero-title"><span>Voices of Ancestral</span> <span>Heritage in Motion</span></h1>
+                <p class="hero-copy">An immersive digital museum of Indigenous culture where ancestral stories, ceremonial art, and modern resilience blend into a cinematic, glowing experience.</p>
+                <div class="hero-actions">
+                    <a href="#history">Explore Heritage</a>
+                    <a href="#intro">Learn More</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="intro" class="section">
+            <div class="section-title">Introduction</div>
+            <div class="section-divider"></div>
+            <p class="section-text">Indigenous cultures carry deep wisdom, ceremonial rhythm, and an unbroken bond with the land. This story celebrates identity, resilience, and the powerful legacy of people whose traditions shape the future.</p>
+            <div class="intro-row">
+                <div class="intro-copy fade-up">
+                    <h2>Modern Elegance Meets Ancient Wisdom</h2>
+                    <p>From sacred songs to woven patterns, Indigenous heritage is expressed through every gesture, language, and landscape. These traditions are a living archive of memory, connection, and respect for nature.</p>
+                    <p>Through this immersive journey, discover how cultural roots become a source of creativity, environmental care, and collective strength � a luminous bridge between past and future.</p>
+                    <p>In this carefully curated narrative, the legacy of Indigenous knowledge is framed not only as cultural heritage but as an intellectual tradition with profound ecological, ethical, and scholarly relevance.</p>
+                </div>
+                <div class="intro-image fade-up parallax">
+                    <img src="images/intro.jpg" alt="Indigenous collage">
+                    <div class="intro-tags">
+                        <span class="tag">Ancestral</span>
+                        <span class="tag">Tradition</span>
+                        <span class="tag">Ceremony</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="history" class="section">
+            <div class="section-title">History</div>
+            <div class="section-divider"></div>
+            <p class="section-text">A luminous timeline of origin, migration, resistance, and the evolving demography that defines Indigenous history.</p>
+            <div class="history-layout">
+                <div class="history-panel">
+                    <div class="timeline-card fade-up">
+                        <div class="timeline-point"><span>01</span><div><h4>Origin</h4><p>Mangyan people
+The name �Mangyan� refers to a certain group or groups of ethnic Filipinos,
+who are predominantly inhabiting the interior areas of the Island of Mindoro.
+Various reports, however, indicate them to have been present in Tablas, Romblon
+and Sibuyan Islands, east of Mindoro, as well as in Palawan, Negros and Albay.
+
+Among the Mangyans of Mindoro themselves, the name Mangyan, like among the Alangan or Iraya, simply means: man, woman, person, or human being, without reference to any tribe or nation. As to Mangyan as a tribal name, this is claimed specifically by the ethnic group in Mansalay and Bulalacao municipalities. And if they want to stress the point, they might say: �Kami hanunuo Mangyan,� or in Tagalog: �Kami�y tutuong Mangyan,� because �hanunuo,� from the root word �tuo,� is an adjective meaning: true, real. To call these Mangyan just �Hanunuo,� would not make sense to them without adding a substantive.
+                    </div>
+                </div>
+                <div class="history-panel fade-up">
+                    <div class="history-slider">
+                        <div class="history-slide parallax"><img src="images/history1.jpg" alt="Origin"><div class="overlay"><div class="label">Origin & Land</div></div></div>
+                        <div class="history-slide parallax"><img src="images/history2.jpg" alt="Migration"><div class="overlay"><div class="label">Migration & Movement</div></div></div>
+                        <div class="history-slide parallax"><img src="images/history3.jpg" alt="Resistance"><div class="overlay"><div class="label">Resistance & Renewal</div></div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="social" class="section">
+            <div class="section-title">Social</div>
+            <div class="section-divider"></div>
+            <p class="section-text">Social structure, identity, and environmental guardianship are central to Indigenous life and modern challenges.</p>
+            <div class="social-grid">
+            </div>
+            <div class="social-stats fade-up">
+                <div class="stat-box"><div class="stat-label">Languages Preserved</div><div class="stat-number">1200+</div><small>Living languages spoken around the world.</small></div>
+                <div class="stat-box"><div class="stat-label">Community Networks</div><div class="stat-number">45+</div><small>Regional nations with cultural representation.</small></div>
+                <div class="stat-box"><div class="stat-label">Protected Lands</div><div class="stat-number">30%</div><small>Territories stewarded by Indigenous communities.</small></div>
+            </div>
+        </section>
+
+        <section id="political" class="section">
+            <div class="section-title">Political</div>
+            <div class="section-divider"></div>
+            <p class="section-text">Political systems blend customary law, administration, and modern governance to honor sovereignty and cultural rights.</p>
+            <div class="political-split">
+                <div class="political-panel fade-up">
+                    <div class="panel-inner">
+                        <h4>Political Systems</h4>
+                        <p>From council-led governance to nation-to-nation treaties, political systems reflect cultural values, community needs, and ancestral law.</p>
+                        <h4>Administration</h4>
+                        <p>Administration is based on consensus, responsibility, and the balance between tradition and contemporary public policy.</p>
+                        <h4>Rules & Regulations</h4>
+                        <p>Customary rules guide land use, ceremony, dispute resolution, and everyday social conduct.</p>
+                    </div>
+                </div>
+                <div class="political-panel fade-up">
+                    <div class="panel-inner">
+                        <h4>Political Structure</h4>
+                        <p>Structures are designed to empower communities, elevate voice, and preserve legal traditions in modern contexts.</p>
+                        <div class="process-flow">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="economic" class="section">
+            <div class="section-title">Economic</div>
+            <div class="section-divider"></div>
+            <p class="section-text">An economic landscape shaped by ancestral land, trade, craftsmanship, and the exchange of ideas.</p>
+            <div class="economy-grid">
+            </div>
+            <div class="economy-counters fade-up">
+                <div class="counter"><span>78%</span><small>of goods are locally sourced through ancestral methods.</small></div>
+                <div class="counter"><span>192+</span><small>cultural enterprises promoting Indigenous crafts and storytelling.</small></div>
+                <div class="counter"><span>60%</span><small>of communities report stronger economic resilience through heritage tourism.</small></div>
+            </div>
+        </section>
+
+        <section id="culture" class="section">
+            <div class="section-title">Culture</div>
+            <div class="section-divider"></div>
+            <p class="section-text">Art, ceremony, clothing, literature and celebration converge in a gallery of Indigenous cultural expression.</p>
+            <div class="culture-gallery">
+                <div class="gallery-masonry">
+                    <div class="masonry-item fade-up parallax" data-src="images/culture1.jpg" style="grid-column: span 5; grid-row: span 2;"><img src="images/culture1.jpg" alt="Traditional dance"><div class="masonry-overlay"><span>Music & Dance</span></div></div>
+                    <div class="masonry-item fade-up parallax" data-src="images/culture2.jpg" style="grid-column: span 4; grid-row: span 1;"><img src="images/culture2.jpg" alt="Arts & crafts"><div class="masonry-overlay"><span>Arts</span></div></div>
+                    <div class="masonry-item fade-up parallax" data-src="images/culture3.jpg" style="grid-column: span 3; grid-row: span 1;"><img src="images/culture3.jpg" alt="Traditional clothes"><div class="masonry-overlay"><span>Clothes</span></div></div>
+                    <div class="masonry-item fade-up parallax" data-src="images/culture4.jpg" style="grid-column: span 4; grid-row: span 2;"><img src="images/culture4.jpg" alt="Wedding ceremony"><div class="masonry-overlay"><span>Wedding Ceremony</span></div></div>
+                    <div class="masonry-item fade-up parallax" data-src="images/culture5.jpg" style="grid-column: span 5; grid-row: span 1;"><img src="images/culture5.jpg" alt="Festival celebration"><div class="masonry-overlay"><span>Fiesta</span></div></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="religion" class="religion-section">
+            <div class="section-title">Religion</div>
+            <div class="section-divider"></div>
+            <p class="section-text">Spiritual wisdom, ritual cadence, and sacred belief come together in atmospheric form.</p>
+            <div class="religion-grid">
+            </div>
+        </section>
+
+        <section id="issues" class="section">
+            <div class="section-title">Issues</div>
+            <div class="section-divider"></div>
+            <p class="section-text">Awareness, education, health and rights are vital priorities for Indigenous communities today.</p>
+            <div class="issue-hero fade-up parallax">
+                <img src="images/issue.jpg" alt="Awareness">
+                <div class="overlay"><div><h3>Awareness Through Art</h3><p>Stories of resilience and advocacy are expressed through imagery, narrative, and collective memory.</p></div></div>
+            </div>
+            <div class="issue-cards">
+            </div>
+            <div class="callout fade-up"><h4>Supporting the Future</h4><p>Advocacy and awareness are the path to preserving heritage, strengthening communities, and honoring Indigenous sovereignty in a modern world.</p></div>
+        </section>
+
+        <div class="signature fade-up">@Rabacal, Chzarleth joy A. BSFT</div>
+    </div>
+        <div class="scroll-progress"><div class="progress-bar"></div></div>
+
+    <div class="modal" id="previewModal">
+        <div class="modal-close" id="modalClose">?</div>
+        <img id="modalImage" src="" alt="Preview">
+    </div>
+    <div class="card-detail-modal" id="cardDetailModal">
+        <div class="card-detail-panel">
+            <div class="modal-close" id="cardDetailClose">?</div>
+            <div class="card-detail-title"></div>
+            <div class="card-detail-copy"></div>
+        </div>
+    </div>
+
+    <script>
+        const navbar = document.getElementById('navbar');
+        const progressBar = document.querySelector('.scroll-progress .progress-bar');
+        const parallaxItems = document.querySelectorAll('.parallax');
+
+        function updateScrollState() {
+            if (window.scrollY > 70) navbar.classList.add('scrolled'); else navbar.classList.remove('scrolled');
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercent = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+            if (progressBar) progressBar.style.height = `${Math.min(100, Math.max(0, scrollPercent))}%`;
+            parallaxItems.forEach(item => {
+                const rect = item.getBoundingClientRect();
+                const offsetValue = ((rect.top - window.innerHeight * 0.5) * 0.02).toFixed(2);
+                item.style.setProperty('--parallax', `${offsetValue}px`);
+            });
+        }
+
+        window.addEventListener('scroll', updateScrollState, { passive: true });
+        window.addEventListener('resize', updateScrollState);
+        updateScrollState();
+
+        const slides = document.querySelectorAll('.hero-slide .slide');
+        let heroIndex = 0;
+        function showHero(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.toggle('active', i === index);
+            });
+        }
+        setInterval(() => { heroIndex = (heroIndex + 1) % slides.length; showHero(heroIndex); }, 6000);
+
+        const fadeBlocks = document.querySelectorAll('.fade-up');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, { threshold: 0.2 });
+        fadeBlocks.forEach(block => observer.observe(block));
+
+        const galleryItems = document.querySelectorAll('.masonry-item');
+        const modal = document.getElementById('previewModal');
+        const modalImage = document.getElementById('modalImage');
+        galleryItems.forEach(item => {
+            item.addEventListener('click', () => {
+                modalImage.src = item.dataset.src;
+                modal.classList.add('active');
+            });
+        });
+        document.getElementById('modalClose').addEventListener('click', () => modal.classList.remove('active'));
+        modal.addEventListener('click', (event) => { if (event.target === modal) modal.classList.remove('active'); });
+
+        const cardDetailModal = document.getElementById('cardDetailModal');
+        const cardDetailTitle = cardDetailModal.querySelector('.card-detail-title');
+        const cardDetailCopy = cardDetailModal.querySelector('.card-detail-copy');
+        const cardDetailClose = document.getElementById('cardDetailClose');
+        const clickCards = document.querySelectorAll('.social-card, .economy-card, .religion-card, .issue-card, .process-step, .timeline-item, .timeline-point');
+
+        clickCards.forEach(card => {
+            card.style.cursor = 'pointer';
+            card.addEventListener('click', () => {
+                const titleEl = card.querySelector('h4, h5, h3');
+                const descEl = card.querySelector('p');
+                if (!titleEl || !descEl) return;
+                cardDetailTitle.textContent = titleEl.textContent || '';
+                cardDetailCopy.textContent = descEl.textContent || '';
+                cardDetailModal.classList.add('active');
+            });
+        });
+
+        cardDetailClose.addEventListener('click', () => cardDetailModal.classList.remove('active'));
+        cardDetailModal.addEventListener('click', (event) => { if (event.target === cardDetailModal) cardDetailModal.classList.remove('active'); });
+
+    </script>
+</body>
+</html>

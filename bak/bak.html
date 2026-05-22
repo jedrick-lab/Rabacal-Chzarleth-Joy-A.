@@ -1,0 +1,708 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indigenous Heritage | HARURUTT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Cinzel:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #120b08;
+            --surface: rgba(255,255,255,0.08);
+            --surface-strong: rgba(255,255,255,0.14);
+            --text: #f3ece2;
+            --muted: #c9b8a6;
+            --gold: #d4af37;
+            --terra: #d16e39;
+            --forest: #2c4d34;
+            --cream: #f6eee3;
+            --shadow: 0 28px 80px rgba(0,0,0,0.35);
+            --radius: 28px;
+            --progress-bg: rgba(255,255,255,0.08);
+            --progress-thumb: rgba(212,175,55,0.95);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at top, rgba(212,175,55,0.12), transparent 28%),
+                        linear-gradient(180deg, #1a110d 0%, #140b07 100%);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 25%),
+                              repeating-linear-gradient(45deg, rgba(255,255,255,0.03), rgba(255,255,255,0.03) 1px, transparent 1px, transparent 16px);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.7;
+        }
+        .page { position: relative; z-index: 1; }
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 1.15rem 3rem;
+            background: rgba(10,7,5,0.28);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            transition: transform 0.4s ease, background 0.4s ease, padding 0.3s ease;
+        }
+        nav.scrolled { background: rgba(10,7,5,0.92); padding: 0.85rem 2rem; }
+        .logo { font-family: 'Cinzel', serif; letter-spacing: 0.2em; color: var(--gold); font-size: 1rem; }
+        .menu { display: flex; gap: 1.5rem; list-style: none; }
+        .nav-actions { display: flex; align-items: center; gap: 1rem; }
+        .menu a, .github-link {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            position: relative;
+        }
+        .menu a::after { content: ''; position: absolute; left: 0; bottom: -6px; width: 0; height: 2px; background: linear-gradient(90deg, var(--gold), var(--terra)); transition: width 0.25s ease; }
+        .menu a:hover::after { width: 100%; }
+        .github-link {
+            padding: 0.9rem 1.4rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.16);
+            background: rgba(255,255,255,0.06);
+            box-shadow: 0 18px 42px rgba(212,175,55,0.12);
+            transition: transform 0.35s ease, background 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+        }
+        .github-link:hover {
+            transform: translateY(-3px);
+            background: rgba(212,175,55,0.16);
+            box-shadow: 0 24px 60px rgba(212,175,55,0.18);
+            border-color: rgba(212,175,55,0.35);
+        }
+        .hero {
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+            display: grid;
+            align-items: center;
+            padding-top: 5rem;
+        }
+        .hero-slide,
+        .hero-overlay { position: absolute; inset: 0; }
+        .hero-slide { display: grid; grid-template-columns: repeat(3, 1fr); transform-style: preserve-3d; perspective: 1500px; }
+        .hero-slide .slide {
+            position: relative;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center calc(50% + var(--parallax, 0px));
+            opacity: 0;
+            transform: scale(1.08);
+            transition: opacity 1.4s ease, transform 1.4s ease, background-position 1.4s ease;
+        }
+        .hero-slide .slide.active { opacity: 1; transform: scale(1); }
+        .hero-slide .slide::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(12,8,6,0.16) 0%, rgba(10,7,5,0.78) 70%);
+        }
+        .hero-overlay { z-index: 1; background: radial-gradient(circle at top, rgba(255,255,255,0.06), transparent 22%), linear-gradient(180deg, rgba(5,4,3,0.05), rgba(5,4,3,0.7)); pointer-events: none; mix-blend-mode: screen; }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            text-align: center;
+        }
+        .hero-badge {
+            display: inline-flex;
+            padding: 0.7rem 1.35rem;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 999px;
+            color: var(--gold);
+            font-size: 0.82rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            box-shadow: inset 0 0 12px rgba(255,255,255,0.05);
+            backdrop-filter: blur(8px);
+        }
+        .hero-title { font-family: 'Playfair Display', serif; font-size: clamp(3rem, 7vw, 6rem); line-height: 0.95; letter-spacing: -0.04em; margin-bottom: 1.4rem; text-shadow: 0 30px 80px rgba(0,0,0,0.45); }
+        .hero-title span { display: block; color: #fff; }
+        .hero-copy { max-width: 720px; margin: 0 auto 2rem; font-size: 1.05rem; line-height: 1.9; color: rgba(243,236,227,0.94); }
+        .hero-actions { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+        .hero-actions a { display: inline-flex; align-items: center; justify-content: center; padding: 1rem 2rem; border-radius: 999px; border: 1px solid rgba(255,255,255,0.15); text-decoration: none; color: var(--text); font-weight: 600; background: rgba(255,255,255,0.06); transition: transform 0.35s ease, background 0.35s ease, box-shadow 0.35s ease; }
+        .hero-actions a:hover { transform: translateY(-4px); background: rgba(212,175,55,0.18); box-shadow: 0 18px 40px rgba(212,175,55,0.18); }
+        .particles { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+        .particle { position: absolute; border-radius: 50%; background: rgba(212,175,55,0.12); box-shadow: 0 0 40px rgba(212,175,55,0.22); animation: float 14s ease-in-out infinite; }
+        .particle:nth-child(1) { width: 120px; height: 120px; top: 18%; left: 10%; animation-duration: 16s; }
+        .particle:nth-child(2) { width: 60px; height: 60px; top: 30%; left: 78%; animation-duration: 12s; animation-delay: 1s; }
+        .particle:nth-child(3) { width: 90px; height: 90px; top: 65%; left: 22%; animation-duration: 18s; animation-delay: 2s; }
+        .particle:nth-child(4) { width: 45px; height: 45px; top: 55%; left: 85%; animation-duration: 10s; animation-delay: 0.5s; }
+        .particle:nth-child(5) { width: 75px; height: 75px; top: 78%; left: 55%; animation-duration: 20s; animation-delay: 3s; }
+        @keyframes float { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-20px) scale(1.05); } }
+        .section { position: relative; padding: 6rem 3rem; }
+        .section-title { font-family: 'Cinzel', serif; font-size: clamp(2.2rem, 4vw, 3.4rem); margin-bottom: 1rem; text-align: center; color: var(--cream); }
+        .section-divider { width: 130px; height: 2px; margin: 0.75rem auto 2.5rem; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+        .section-text { max-width: 820px; margin: 0 auto; text-align: center; color: var(--muted); line-height: 1.9; margin-bottom: 1.25rem; }
+        .intro-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; }
+        .intro-copy { display: grid; gap: 1.5rem; }
+        .intro-copy h2 { font-family: 'Playfair Display', serif; font-size: clamp(2.4rem, 4vw, 3.8rem); line-height: 1.02; color: #fff; }
+        .intro-copy p { font-size: 1rem; line-height: 1.9; color: rgba(243,236,227,0.92); }
+        .intro-image { position: relative; border-radius: 32px; overflow: hidden; box-shadow: var(--shadow); }
+        .intro-image img { width: 100%; height: 100%; object-fit: cover; object-position: center calc(50% + var(--parallax, 0px)); transition: object-position 0.5s ease; display: block; }
+        .intro-image::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 20%, rgba(18,12,9,0.85) 85%); }
+        .intro-tags { position: absolute; left: 1.5rem; bottom: 1.5rem; display: inline-flex; gap: 0.65rem; flex-wrap: wrap; }
+        .tag { padding: 0.65rem 1rem; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); color: var(--cream); font-size: 0.85rem; }
+        .history-layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 2rem; align-items: stretch; }
+        .history-panel { display: grid; gap: 1.5rem; }
+        .timeline-card { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 28px; padding: 2rem; backdrop-filter: blur(16px); box-shadow: var(--shadow); overflow: hidden; }
+        .timeline-card::before { content: ''; position: absolute; top: 0; left: 0; width: 6px; height: 100%; background: linear-gradient(180deg, var(--gold), var(--terra)); }
+        .timeline-card h3 { margin-bottom: 1rem; color: var(--cream); }
+        .timeline-card p { color: rgba(243,236,227,0.9); line-height: 1.85; white-space: pre-line; overflow-wrap: anywhere; }
+        .timeline-point { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+        .timeline-point span { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: rgba(212,175,55,0.18); color: var(--gold); font-weight: 700; }
+        .timeline-grid { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+        .timeline-item { padding: 1.8rem; border-radius: 24px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); transition: transform 0.3s ease; }
+        .timeline-item:hover { transform: translateY(-6px); }
+        .timeline-item h4 { margin-bottom: 0.75rem; color: var(--gold); }
+        .timeline-item p { color: rgba(243,236,227,0.92); line-height: 1.8; }
+        .history-slider { display: grid; grid-template-columns: 1fr; gap: 1.5rem; margin-top: 1.5rem; }
+        .data-viz-card { position: relative; border-radius: 28px; overflow: hidden; min-height: 320px; display: grid; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 30px 70px rgba(0,0,0,0.2); cursor: pointer; transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease; }
+        .data-viz-card:hover { transform: translateY(-4px); box-shadow: 0 34px 90px rgba(0,0,0,0.22); border-color: rgba(255,255,255,0.18); }
+        .data-viz-card img { width: 100%; height: 100%; object-fit: cover; object-position: center calc(50% + var(--parallax, 0px)); transition: transform 0.4s ease, filter 0.4s ease; }
+        .data-viz-card:hover img { transform: scale(1.03); filter: saturate(1.05); }
+        .data-viz-card .card-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.04), rgba(0,0,0,0.7)); display: grid; align-items: end; padding: 1.5rem; }
+        .data-viz-card .card-title { color: #fff; font-size: 1.1rem; font-weight: 700; line-height: 1.2; text-shadow: 0 10px 20px rgba(0,0,0,0.4); }
+        .data-viz-card .card-badge { display: inline-flex; padding: 0.4rem 0.9rem; background: rgba(255,255,255,0.1); border-radius: 999px; color: #fff; font-size: 0.85rem; letter-spacing: 0.04em; margin-top: 0.75rem; }
+        .history-slide { display: none; }
+        .social-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+        .social-card { position: relative; overflow: hidden; border-radius: 28px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(16px); padding: 2rem; box-shadow: var(--shadow); transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease; }
+        .social-card:hover { transform: translateY(-7px); border-color: rgba(212,175,55,0.28); box-shadow: 0 26px 70px rgba(212,175,55,0.14); }
+        .social-card h4 { margin-bottom: 1rem; color: var(--gold); }
+        .social-card p { color: rgba(243,236,227,0.9); line-height: 1.8; }
+        .social-icon { width: 58px; height: 58px; border-radius: 20px; display: grid; place-items: center; margin-bottom: 1.25rem; background: radial-gradient(circle at top left, rgba(212,175,55,0.22), rgba(255,255,255,0.05)); color: var(--gold); font-size: 1.25rem; }
+        .social-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+        .stat-box { padding: 2rem; border-radius: 28px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); }
+        .stat-label { color: var(--muted); text-transform: uppercase; letter-spacing: 0.18em; font-size: 0.8rem; margin-bottom: 0.75rem; }
+        .stat-number { font-family: 'Playfair Display', serif; font-size: clamp(2.4rem, 5vw, 4rem); color: var(--gold); line-height: 1; }
+        .political-split { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: stretch; }
+        .political-panel { position: relative; border-radius: 32px; overflow: hidden; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); box-shadow: var(--shadow); backdrop-filter: blur(18px); }
+        .political-panel .panel-inner { padding: 2rem; }
+        .political-panel h4 { margin-bottom: 1rem; color: var(--cream); }
+        .political-panel p { color: rgba(243,236,227,0.92); line-height: 1.85; margin-bottom: 1.25rem; }
+        .process-flow { display: grid; gap: 1rem; }
+        .process-step { padding: 1.5rem; border-radius: 24px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); transition: transform 0.3s ease; }
+        .process-step:hover { transform: translateY(-4px); }
+        .process-step h5 { margin-bottom: 0.75rem; color: var(--gold); }
+        .economy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+        .economy-card { position: relative; border-radius: 28px; overflow: hidden; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); padding: 2rem; box-shadow: var(--shadow); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .economy-card:hover { transform: translateY(-6px); box-shadow: 0 24px 60px rgba(212,175,55,0.14); }
+        .economy-card h4 { margin-bottom: 1rem; color: var(--gold); }
+        .economy-card p { color: rgba(243,236,227,0.9); line-height: 1.8; }
+        .economy-counters { display: grid; gap: 1rem; margin-top: 2rem; }
+        .counter { display: grid; gap: 0.65rem; padding: 1.75rem; border-radius: 26px; background: rgba(212,175,55,0.08); color: #fff; }
+        .counter span { font-size: 2rem; font-family: 'Playfair Display', serif; color: var(--gold); }
+        .counter small { color: rgba(243,236,227,0.84); }
+        .culture-gallery { display: grid; gap: 1.5rem; margin-top: 2rem; }
+        .gallery-masonry { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: minmax(260px, auto); gap: 1.5rem; }
+        .masonry-item { position: relative; border-radius: 26px; overflow: hidden; cursor: pointer; transition: transform 0.35s ease, box-shadow 0.35s ease, filter 0.35s ease; }
+        .masonry-item:hover { transform: translateY(-4px) scale(1.01); box-shadow: 0 24px 60px rgba(0,0,0,0.18); filter: brightness(1.02); }
+        .masonry-item img { width: 100%; height: 100%; object-fit: cover; object-position: center calc(50% + var(--parallax, 0px)); transition: object-position 0.5s ease; display: block; }
+        .masonry-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(9,6,4,0.88) 100%); display: flex; align-items: flex-end; padding: 1.5rem; color: #fff; }
+        .masonry-overlay span { font-size: 1rem; font-weight: 600; }
+        .religion-section { background: radial-gradient(circle at top, rgba(212,175,55,0.06), transparent 25%), linear-gradient(180deg, #0f0a07 0%, #150f0b 100%); padding: 6rem 3rem; }
+        .religion-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+        .religion-card { position: relative; overflow: hidden; border-radius: 32px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); box-shadow: var(--shadow); padding: 2rem; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .religion-card:hover { transform: translateY(-6px); box-shadow: 0 24px 60px rgba(212,175,55,0.14); }
+        .religion-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at top left, rgba(212,175,55,0.12), transparent 30%); pointer-events: none; }
+        .religion-card h4 { position: relative; z-index: 1; margin-bottom: 1rem; color: var(--cream); }
+        .religion-card p { position: relative; z-index: 1; line-height: 1.85; color: rgba(243,236,227,0.9); }
+        .religion-symbol { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 18px; background: rgba(212,175,55,0.18); color: var(--gold); margin-bottom: 1.25rem; }
+        .issues-layout { display: grid; gap: 1.5rem; }
+        .issue-hero { position: relative; border-radius: 32px; overflow: hidden; min-height: 320px; }
+        .issue-hero img { width: 100%; height: 100%; object-fit: cover; object-position: center calc(50% + var(--parallax, 0px)); transition: object-position 0.5s ease; }
+        .issue-hero .overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,7,5,0.15), rgba(14,9,7,0.85)); display: grid; place-items: center; padding: 2rem; color: #fff; text-align: center; }
+        .issue-hero h3 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 0.9rem; }
+        .issue-hero p { max-width: 680px; line-height: 1.9; color: rgba(255,255,255,0.9); }
+        .issue-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+        .issue-card { padding: 2rem; border-radius: 28px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); box-shadow: var(--shadow); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .issue-card:hover { transform: translateY(-6px); box-shadow: 0 24px 60px rgba(212,175,55,0.14); }
+        .issue-card h4 { margin-bottom: 1rem; color: var(--gold); }
+        .issue-card p { color: rgba(243,236,227,0.9); line-height: 1.85; }
+        .callout { margin-top: 2rem; padding: 2rem 2.5rem; border-radius: 28px; background: linear-gradient(135deg, rgba(212,175,55,0.12), rgba(212,175,55,0.02)); border: 1px solid rgba(212,175,55,0.16); display: grid; gap: 1rem; box-shadow: inset 0 0 35px rgba(255,255,255,0.05); }
+        .callout h4 { color: var(--cream); }
+        .callout p { color: rgba(243,236,227,0.93); line-height: 1.85; }
+        .references { max-width: 1080px; margin: 0 auto 3rem; padding: 2.5rem 1.5rem; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 28px; backdrop-filter: blur(16px); box-shadow: var(--shadow); }
+        .references h2 { margin-bottom: 1rem; font-family: 'Cinzel', serif; font-size: clamp(2rem, 3vw, 2.6rem); color: var(--cream); text-align: center; }
+        .references-list { display: grid; grid-template-columns: 1fr; gap: 1rem; list-style: none; padding: 0; margin: 0; }
+        .references-list li { padding: 1rem 1.25rem; border-radius: 20px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: rgba(243,236,227,0.92); line-height: 1.7; word-break: break-word; overflow-wrap: anywhere; hyphens: auto; }
+        .references-list li strong { display: block; margin-bottom: 0.4rem; color: var(--gold); }
+        .references-list li::marker { content: none; }
+        .references-list li a { color: rgba(243,236,227,0.92); text-decoration: none; display: inline; }
+        .references-list li a:hover { color: var(--gold); text-decoration: underline; }
+        .references-note { margin-top: 1rem; text-align: center; color: var(--muted); font-size: 0.95rem; }
+        .signature { margin: 3rem auto 2rem; max-width: 780px; text-align: center; font-family: 'Playfair Display', serif; font-size: 1.45rem; color: var(--cream); letter-spacing: 0.02em; }
+        .modal { position: fixed; inset: 0; display: none; place-items: center; background: rgba(0,0,0,0.9); z-index: 1200; padding: 2rem; }
+        .modal.active { display: grid; }
+        .modal img { max-width: 100%; max-height: 100%; border-radius: 24px; box-shadow: var(--shadow); }
+        .card-detail-modal { position: fixed; inset: 0; display: none; place-items: center; background: rgba(0,0,0,0.9); z-index: 1210; padding: 2rem; }
+        .card-detail-modal.active { display: grid; }
+        .card-detail-panel { position: relative; width: min(720px, calc(100% - 3rem)); background: rgba(13,9,6,0.94); border: 1px solid rgba(255,255,255,0.16); border-radius: 32px; padding: 2.5rem; box-shadow: var(--shadow); backdrop-filter: blur(20px); }
+        .card-detail-image { width: 100%; max-height: 420px; border-radius: 24px; object-fit: cover; margin-bottom: 1.5rem; display: none; }
+        .card-detail-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 3vw, 3rem); color: #fff; margin-bottom: 1rem; }
+        .card-detail-copy { color: rgba(243,236,227,0.92); line-height: 1.9; font-size: 1rem; }
+        .modal-close {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.18);
+            color: var(--text);
+            font-size: 1.1rem;
+            cursor: pointer;
+            z-index: 10;
+        }
+        .modal-close:hover { background: rgba(255,255,255,0.18); }
+        .fade-up { opacity: 0; transform: translateY(28px); transition: opacity 0.8s ease, transform 0.8s ease; will-change: transform, opacity; }
+        .fade-up.visible { opacity: 1; transform: translateY(0); }
+        .scroll-progress {
+            position: fixed;
+            right: 2rem;
+            top: 15%;
+            width: 6px;
+            height: 70vh;
+            background: var(--progress-bg);
+            border-radius: 999px;
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+            z-index: 1100;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .scroll-progress .progress-bar {
+            width: 100%;
+            height: 0%;
+            background: linear-gradient(180deg, rgba(212,175,55,0.9), rgba(209,110,57,0.95));
+            border-radius: 999px;
+            transition: height 0.2s ease;
+        }
+        .parallax { --parallax: 0px; }
+        @media (max-width: 1100px) {
+            .intro-row, .history-layout, .political-split, .economy-grid, .social-grid, .religion-grid, .issues-layout { grid-template-columns: 1fr; }
+            .history-slider { grid-template-columns: 1fr; }
+            .gallery-masonry { grid-template-columns: repeat(6, 1fr); }
+            .gallery-masonry .masonry-item { grid-column: auto !important; grid-row: auto !important; }
+            .scroll-progress { display: none; }
+        }
+        @media (max-width: 820px) {
+            nav { padding: 0.9rem 1.4rem; }
+            .menu { gap: 1rem; }
+            .section { padding: 4.5rem 1.6rem; }
+            .hero-title { font-size: 3.4rem; }
+            .hero-actions { flex-direction: column; }
+            .gallery-masonry { grid-template-columns: repeat(4, 1fr); }
+            .gallery-masonry .masonry-item { grid-column: auto !important; grid-row: auto !important; }
+        }
+        @media (max-width: 600px) {
+            .menu { display: none; }
+            .nav-actions { margin-left: auto; }
+            .hero { padding-top: 4.5rem; }
+            .hero-title { font-size: 2.8rem; }
+            .intro-row, .history-layout, .political-split, .economy-grid, .social-grid, .religion-grid, .issues-layout { grid-template-columns: 1fr; }
+            .gallery-masonry { grid-template-columns: repeat(2, 1fr); }
+            .gallery-masonry .masonry-item { grid-column: auto !important; grid-row: auto !important; }
+            .footer-grid { grid-template-columns: 1fr; }
+            .scroll-progress { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <nav id="navbar">
+            <div class="logo">HARURUTT</div>
+            <ul class="menu">
+                <li><a href="#hero">Home</a></li>
+                <li><a href="#history">History</a></li>
+                <li><a href="#social">Social</a></li>
+                <li><a href="#political">Political</a></li>
+                <li><a href="#economic">Economic</a></li>
+                <li><a href="#culture">Culture</a></li>
+                <li><a href="#religion">Religion</a></li>
+                <li><a href="#issues">Issues</a></li>
+            </ul>
+            <div class="nav-actions">
+                <a class="github-link" href="https://github.com/your-repo" target="_blank" rel="noopener">View on GitHub</a>
+            </div>
+        </nav>
+
+        <section class="hero" id="hero">
+            <div class="hero-slide">
+                <div class="slide active parallax" style="background-image: url('images/hero1.jpg');"></div>
+                <div class="slide parallax" style="background-image: url('images/hero2.jpg');"></div>
+                <div class="slide parallax" style="background-image: url('images/hero3.jpg');"></div>
+                <div class="slide parallax" style="background-image: url('images/hero4.jpg');"></div>
+            </div>
+            <div class="hero-overlay"></div>
+            <div class="particles">
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+            </div>
+            <div class="hero-content fade-up visible">
+                <div class="hero-badge">Cinematic Indigenous Heritage</div>
+                <h1 class="hero-title"><span>Voices of Ancestral</span> <span>Heritage in Motion</span></h1>
+                <p class="hero-copy">An immersive digital museum of Indigenous culture where ancestral stories, ceremonial art, and modern resilience blend into a cinematic, glowing experience.</p>
+                <div class="hero-actions">
+                    <a href="#history">Explore Heritage</a>
+                    <a href="#intro">Learn More</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="intro" class="section">
+            <div class="section-title">Introduction</div>
+            <div class="section-divider"></div>
+            <p class="section-text">Indigenous cultures carry deep wisdom, ceremonial rhythm, and an unbroken bond with the land. This story celebrates identity, resilience, and the powerful legacy of people whose traditions shape the future.</p>
+            <div class="intro-row">
+                <div class="intro-copy fade-up">
+                    <h2>Modern Elegance Meets Ancient Wisdom</h2>
+                    <p>From sacred songs to woven patterns, Indigenous heritage is expressed through every gesture, language, and landscape. These traditions are a living archive of memory, connection, and respect for nature.</p>
+                    <p>Through this immersive journey, discover how cultural roots become a source of creativity, environmental care, and collective strength � a luminous bridge between past and future.</p>
+                    <p>In this carefully curated narrative, the legacy of Indigenous knowledge is framed not only as cultural heritage but as an intellectual tradition with profound ecological, ethical, and scholarly relevance.</p>
+                </div>
+                <div class="intro-image fade-up parallax">
+                    <img src="images/intro.jpg" alt="Indigenous collage">
+                    <div class="intro-tags">
+                        <span class="tag">Ancestral</span>
+                        <span class="tag">Tradition</span>
+                        <span class="tag">Ceremony</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="history" class="section">
+            <div class="section-title">History</div>
+            <div class="section-divider"></div>
+            <p class="section-text">A luminous timeline of origin, migration, resistance, and the evolving demography that defines Indigenous history.</p>
+            <div class="history-layout">
+                <div class="history-panel">
+                    <div class="timeline-card fade-up">
+                        <div class="timeline-point"><span>01</span><div><h4>Origin</h4><p>Mangyan people The name “Mangyan” refers to a certain group or groups of ethnic Filipinos, who are predominantly inhabiting the interior areas of the Island of Mindoro.Various reports, however, indicate them to have been present in Tablas, Romblon and Sibuyan Islands, east of Mindoro, as well as in Palawan, Negros and Albay.
+                            Among the Mangyans of Mindoro themselves, the name Mangyan, like among the Alangan or Iraya, simply means: man, woman, person, or human being, without reference to any tribe or nation. As to Mangyan as a tribal name, this is claimed specifically by the ethnic group in Mansalay and Bulalacao municipalities. And if they want to stress the point, they might say: “Kami hanunuo Mangyan,” or in Tagalog: “Kami’y tutuong Mangyan,” because “hanunuo,” from the root word “tuo,” is an adjective meaning: true, real. To call these Mangyan just “Hanunuo,” would not make sense to them without adding a substantive.</p></div></div>
+                        <div class="timeline-point"><span>02</span><div><h4>Migrations</h4><p>Inland Retreat: Originally coastal dwellers, the Hanunuo migrated inland to the mountains to avoid the influx of Spanish settlers, religious conversion, and Moro slave raids.
+                            Modern Pressures: More recently, they have faced displacement from ancestral domains due to land grabbing, deforestation, and private pasture leases.
+                            Labor Migration: In recent decades, younger Hanunuo members have increasingly migrated out of their communities to lowlands for work, a shift that threatens close-knit kinship ties and traditional subsistence farming.</p></div></div>
+                        <div class="timeline-point"><span>03</span><div><h4>Colonization & Resistance</h4><p>The Hanunuo are one of the Indigenous Mangyan groups of Mindoro in the Philippines. Before colonization, they lived in coastal and lowland areas where they practiced farming, trade, hunting, and maintained their own culture and writing system called Surat Mangyan.
+                            During the Spanish colonization in the 16th century, many Mangyan groups, including the Hanunuo, resisted foreign control, forced Christianization, and settlement expansion. Instead of fully submitting to colonial rule, they moved deeper into the mountains and forest interiors of Mindoro to protect their traditions, land, and identity.</p></div></div>
+                        <div class="timeline-point"><span>04</span><div><h4>Demography</h4><p>Originally coastal dwellers, the Hanunuo migrated inland to the mountains to avoid the influx of Spanish settlers, religious conversion, and Moro slave raids. More recently, they have faced displacement from ancestral domains due to land grabbing, deforestation, and private pasture leases. In recent decades, younger Hanunuo members have increasingly migrated out of their communities to lowlands for work, a shift that threatens close-knit kinship ties and traditional subsistence farming.</p></div></div>
+                    </div>
+                </div>
+                <div class="history-panel fade-up">
+                    <div class="history-slider">
+                        <div class="data-viz-card" data-title="Top 10 Ethnicities in Oriental Mindoro" data-copy="Explore the distribution of key ethnic groups in Oriental Mindoro through this visual highlight.">
+                            <img src="images/origin.jpg" alt="Top 10 Ethnicities in Oriental Mindoro">
+                            <div class="card-overlay"><div class="card-title">Top 10 Ethnicities in Oriental Mindoro</div></div>
+                        </div>
+                        <div class="data-viz-card" data-title="Map of Oriental Mindoro" data-copy="View the geographic layout of Oriental Mindoro and its cultural regions in this map-style card.">
+                            <img src="images/demography.jpg" alt="Map of Oriental Mindoro">
+                            <div class="card-overlay"><div class="card-title">Map of Oriental Mindoro</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="reflection" class="section">
+            <div class="section-title">Reflection</div>
+            <div class="section-divider"></div>
+            <p class="section-text">After tracing the journey of origin, migration, resistance, and demographic change, this history invites us to reflect on how Indigenous knowledge and stewardship continue to shape identity, belonging, and resilience. The story is not only about past events—it is a reminder that cultural memory and land-based wisdom remain essential guides for a more just and connected future.</p>
+        </section>
+
+        <section id="social" class="section">
+            <div class="section-title">Social</div>
+            <div class="section-divider"></div>
+            <p class="section-text">Social structure, identity, and environmental guardianship are central to Indigenous life and modern challenges.</p>
+            <div class="social-grid">
+                <div class="social-card fade-up"><div class="social-icon">🌱</div><h4>Relationship to Land</h4><p>The relationship between the Hanunóo Mangyan people and their land is profound, spiritually rooted, and holistic. For the Hanunóo, land is life. It goes far beyond a physical location; it is the cornerstone of their cultural identity, sustenance, and generational survival. The Hanunóo, based primarily in the mountains of southern Mindoro, rely on a highly specialized, sustainable form of swidden agriculture (locally called kaingin). Rather than destroying the forest, they skillfully rotate crops and practice fallow periods, ensuring the land remains fertile.</p></div>
+                <div class="social-card fade-up"><div class="social-icon">🌀</div><h4>Social Identity</h4><p>The relationship between the Hanunóo Mangyan people and their land is profound, spiritually rooted, and holistic. For the Hanunóo, land is life. It goes far beyond a physical location; it is the cornerstone of their cultural identity, sustenance, and generational survival. The Hanunóo, based primarily in the mountains of southern Mindoro, rely on a highly specialized, sustainable form of swidden agriculture (locally called kaingin). Rather than destroying the forest, they skillfully rotate crops and practice fallow periods, ensuring the land remains fertile.</p></div>
+                <div class="social-card fade-up"><div class="social-icon">🌿</div><h4>Environmental Preservation</h4><p>The Hanunuo Mangyans practice three main agroforestry systems: swidden or kaingin farming, multistorey farming, and home gardens. Among these, kaingin farming is the most commonly practiced and plays an important role in supporting their livelihood and environment. Traditional farming practices and sustainability were examined through soil analyses, interviews, and other methods. Kaingin farms are commonly planted with rice, corn, banana, cassava, ube, and kadios, creating a multiple cropping system that provides different food sources. Farmers also allow the land to rest for one to three years before planting again. These practices help the Hanunuo Mangyans maintain their food supply while preserving their traditional agricultural knowledge.</p></div>
+                <div class="social-card fade-up"><div class="social-icon">⚖️</div><h4>Social Structure</h4><p>The Hanunuo (or Hanunó'o) are an indigenous Mangyan people from Mindoro Island, Philippines, renowned for preserving their pre-colonial syllabic script and traditional poetry. Their society is egalitarian and kinship-based, functioning without strict hierarchical leadership. Instead of rigid laws, social order and conflict resolution are guided by community consensus and the wisdom of village elders.</p></div>
+                <div class="social-card fade-up"><div class="social-icon">🛡️</div><h4>Modern Issues</h4><p>As generations continue to change, the Hanunuo Mangyan community has also experienced the effects of modernization in many parts of daily life. Hanunuo millennials today are more exposed to technology, social media, and modern lifestyles compared to the older generation. Changes can be seen in the way they communicate, their views on marriage, and even their political beliefs. While these modern influences continue to shape the younger generation, the values and traditions taught by their elders still remain an important part of their identity. Even with the fast-changing world, many Hanunuo millennials continue to protect and preserve their culture. Younger members of the community are still being taught their traditions, language, and customs through local learning centers and community guidance. Modern technology may have introduced a new way of living, but it has not completely erased their cultural roots. Instead, many Hanunuo people continue to balance tradition and modernization, showing that cultural identity can still survive and grow in today’s modern society.</p></div>
+            </div>
+        </section>
+
+        <section id="social-reflection" class="section">
+            <div class="section-title">Social Reflection</div>
+            <div class="section-divider"></div>
+            <p class="section-text">These social narratives remind us that identity and care are woven together. Community resilience is built through shared rituals, mutual responsibility, and the preservation of connection to land and people.</p>
+        </section>
+
+        <section id="political" class="section">
+            <div class="section-title">Political</div>
+            <div class="section-divider"></div>
+            <p class="section-text">Political systems blend customary law, administration, and modern governance to honor sovereignty and cultural rights.</p>
+            <div class="political-split">
+                <div class="political-panel fade-up">
+                    <div class="panel-inner">
+                        <h4>Political Systems</h4>
+                        <p>The Hanunoo Mangyan community is known for having a peaceful and equal society. They do not have chiefs, servants, or formally recognized rulers. Instead, members of the community treat one another with respect and equality. One important figure in their society is the panudlakan, a spiritual leader who performs special tasks and guides the community in cultural and religious practices.
+                            Peace and order are maintained through understanding and cooperation among community members. The Hanunoo Mangyan people are generally peaceful, and conflicts are usually settled through discussions led by elders. Their goal is to achieve reconciliation between both sides instead of punishment. Small fines may also be given, which are accepted and understood within their traditional customs.</p>
+                        <h4>Administration</h4>
+                        <p>The Hanunuo Mangyan have a simple and community-based political administration rooted in their traditional customs and kinship system. Their society does not follow a strict hierarchical form of government like modern political systems. Instead, leadership is usually informal, with respected elders and community leaders guiding decision-making, settling conflicts, and maintaining peace within the group. These elders are valued for their wisdom, experience, and knowledge of traditions. Decisions in the community are often made through discussion and mutual agreement rather than through formal laws or authority.</p>
+                        <h4>Rules & Regulations</h4>
+                        <p>The Hanunuo Mangyan people of southern Mindoro follow unwritten customs and traditions instead of written laws. Their society is guided by cooperation, respect, and moral values passed down by elders through generations. Community practices help regulate justice, marriage, sharing, and the peaceful settlement of conflicts. One important traditional practice is the kasaba, a form of trial by ordeal used for serious accusations such as theft or adultery, where a suspect may place their hand in boiling water to prove innocence or guilt. If found guilty, the person may be asked to pay fines or prepare a communal feast as a way of restoring peace and harmony within the community.</p>
+                    </div>
+                </div>
+                <div class="political-panel fade-up">
+                    <div class="panel-inner">
+                        <h4>Customary Law</h4>
+                        <p>The Hanunuo Mangyans follow customary laws based on tradition, respect, and community values. These laws are not written formally but are passed down through generations and guide behavior, conflict resolution, marriage, land use, and relationships within the community. Elders play an important role in interpreting these customs and helping settle disputes through discussion, advice, and mutual agreement rather than punishment. Their customary laws focus more on restoring harmony and maintaining peaceful relationships among families and clans.
+                            In the modern era, a political system is evident among the Hanunuo Mangyans through the influence of the Philippine government and local governance structures. Many communities now interact with barangay officials, local government units, and Indigenous Peoples organizations recognized under the National Commission on Indigenous Peoples. Some Hanunuo leaders also represent their communities in consultations, ancestral land concerns, and development programs. Even with these modern political influences, traditional leadership and customary laws still remain important in guiding community life and preserving their cultural identity.</p>
+                        <div class="process-flow">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="political-reflection" class="section">
+            <div class="section-title">Political Reflection</div>
+            <div class="section-divider"></div>
+            <p class="section-text">Political structures are not abstract systems—they are expressions of values, history, and collective decision-making. Reflecting on governance shows how cultural stewardship and community voice can create more equitable futures.</p>
+        </section>
+
+        <section id="economic" class="section">
+            <div class="section-title">Economic</div>
+            <div class="section-divider"></div>
+            <p class="section-text">An economic landscape shaped by ancestral land, trade, craftsmanship, and the exchange of ideas.</p>
+            <div class="economy-grid">
+                <div class="economy-card fade-up"><h4>Source of Living</h4><p>Communities sustain themselves through seasonal harvests, traditional crafts, and caring for the land.</p></div>
+                <div class="economy-card fade-up"><h4>Trade</h4><p>Trade has always carried stories, gifts, and ceremonial objects between communities.</p></div>
+                <div class="economy-card fade-up"><h4>Goods & Services</h4><p>Art, textiles, food, and cultural experiences are vital contributions to modern economies.</p></div>
+                <div class="economy-card fade-up"><h4>Technology & Ideas</h4><p>Innovation emerges from the fusion of ancestral knowledge and contemporary skills.</p></div>
+            </div>
+            <div class="economy-counters fade-up">
+                <div class="counter"><span>78%</span><small>of goods are locally sourced through ancestral methods.</small></div>
+                <div class="counter"><span>192+</span><small>cultural enterprises promoting Indigenous crafts and storytelling.</small></div>
+                <div class="counter"><span>60%</span><small>of communities report stronger economic resilience through heritage tourism.</small></div>
+            </div>
+        </section>
+
+        <section id="economic-reflection" class="section">
+            <div class="section-title">Economic Reflection</div>
+            <div class="section-divider"></div>
+            <p class="section-text">Economic life draws strength from heritage and innovation alike. This reflection highlights how Indigenous knowledge sustains livelihoods while inspiring thoughtful, resilient growth.</p>
+        </section>
+
+        <section id="culture" class="section">
+            <div class="section-title">Culture</div>
+            <div class="section-divider"></div>
+            <p class="section-text">Art, ceremony, clothing, literature and celebration converge in a gallery of Indigenous cultural expression.</p>
+            <div class="culture-gallery">
+                <div class="gallery-masonry">
+                    <div class="masonry-item fade-up parallax" data-src="images/culture1.jpg" data-title="Music & Dance" data-copy="Traditional dance is a living expression of ceremony, story, and community energy." style="grid-column: span 5; grid-row: span 2;"><img src="images/culture1.jpg" alt="Traditional dance"><div class="masonry-overlay"><span>Music & Dance</span></div></div>
+                    <div class="masonry-item fade-up parallax" data-src="images/culture2.jpg" data-title="Arts & Crafts" data-copy="Handcrafted art carries symbols, technique, and the creative spirit of Indigenous communities." style="grid-column: span 4; grid-row: span 1;"><img src="images/culture2.jpg" alt="Arts & crafts"><div class="masonry-overlay"><span>Arts</span></div></div>
+                    <div class="masonry-item fade-up parallax" data-src="images/culture3.jpg" data-title="Traditional Clothing" data-copy="Traditional clothing demonstrates cultural identity, material mastery, and ancestral meaning in every pattern." style="grid-column: span 3; grid-row: span 1;"><img src="images/culture3.jpg" alt="Traditional clothes"><div class="masonry-overlay"><span>Clothes</span></div></div>
+                    <div class="masonry-item fade-up parallax" data-src="images/culture4.jpg" data-title="Wedding Ceremony" data-copy="Wedding ceremonies honor ancestral bonds, social unity, and the passage of life within community tradition." style="grid-column: span 4; grid-row: span 2;"><img src="images/culture4.jpg" alt="Wedding ceremony"><div class="masonry-overlay"><span>Wedding Ceremony</span></div></div>
+                    <div class="masonry-item fade-up parallax" data-src="images/culture5.jpg" data-title="Festival Celebration" data-copy="Festivals bring communities together through song, dance, rituals, and the joy of shared heritage." style="grid-column: span 5; grid-row: span 1;"><img src="images/culture5.jpg" alt="Festival celebration"><div class="masonry-overlay"><span>Fiesta</span></div></div>
+                    <div class="masonry-item fade-up parallax" data-src="images/culture6.jpg" data-title="Craftsmanship" data-copy="Traditional craftsmanship reflects deep knowledge, material respect, and generations of learned technique." style="grid-column: span 4; grid-row: span 1;"><img src="images/culture6.jpg" alt="Craftsmanship"><div class="masonry-overlay"><span>Craftsmanship</span></div></div>
+                    <div class="masonry-item fade-up parallax" data-src="images/culture7.jpg" data-title="Storytelling" data-copy="Storytelling preserves wisdom, history, and shared identity through spoken word, song, and performance." style="grid-column: span 4; grid-row: span 1;"><img src="images/culture7.jpg" alt="Storytelling"><div class="masonry-overlay"><span>Storytelling</span></div></div>
+                    <div class="masonry-item fade-up parallax" data-src="images/culture8.jpg" data-title="Ceremonial Art" data-copy="Ceremonial art expresses sacred meaning, symbol, and community values through form and ritual." style="grid-column: span 4; grid-row: span 1;"><img src="images/culture8.jpg" alt="Ceremonial art"><div class="masonry-overlay"><span>Ceremonial Art</span></div></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="culture-reflection" class="section">
+            <div class="section-title">Cultural Reflection</div>
+            <div class="section-divider"></div>
+            <p class="section-text">Culture is a living archive of values, memory, and belonging. Reflecting on these creative practices helps us honor how identity is nurtured and sustained across generations.</p>
+        </section>
+
+        <section id="religion" class="religion-section">
+            <div class="section-title">Religion</div>
+            <div class="section-divider"></div>
+            <p class="section-text">Spiritual wisdom, ritual cadence, and sacred belief come together in atmospheric form.</p>
+            <div class="religion-grid">
+                <div class="religion-card fade-up"><div class="religion-symbol">✦</div><h4>Ritual Practices</h4><p>Ceremonies create a bridge between sacred ancestors, present life, and the evolving spiritual landscape.</p></div>
+                <div class="religion-card fade-up"><div class="religion-symbol">☾</div><h4>Doctrines</h4><p>Doctrines arise from cosmology, land-connected teachings, and values that guide daily life.</p></div>
+                <div class="religion-card fade-up"><div class="religion-symbol">⟡</div><h4>Philosophical Beliefs</h4><p>Beliefs center on reciprocity, communal care, and the ethical relationship between humans and nature.</p></div>
+                <div class="religion-card fade-up"><div class="religion-symbol">🌙</div><h4>Gods & Goddesses</h4><p>Mythic beings, ancestral spirits, and symbolic forces are honored through story and ritual.</p></div>
+                <div class="religion-card fade-up"><div class="religion-symbol">✶</div><h4>Religious Behavior</h4><p>Everyday practice reflects reverence, community obligations, and harmony with sacred space.</p></div>
+                <div class="religion-card fade-up"><div class="religion-symbol">⚡</div><h4>Consequential Beliefs</h4><p>Beliefs shape social responsibility, future generations, and the moral fabric of communities.</p></div>
+            </div>
+        </section>
+
+        <section id="religion-reflection" class="section">
+            <div class="section-title">Religious Reflection</div>
+            <div class="section-divider"></div>
+            <p class="section-text">Religion carries deep practical and symbolic meaning in community life. This reflection observes how spiritual traditions shape ethics, relationships, and the sense of being grounded in a shared world.</p>
+        </section>
+
+        <section id="issues" class="section">
+            <div class="section-title">Issues</div>
+            <div class="section-divider"></div>
+            <p class="section-text">Awareness, education, health and rights are vital priorities for Indigenous communities today.</p>
+            <div class="issue-hero fade-up parallax">
+                <img src="images/issue.jpg" alt="Awareness">
+                <div class="overlay"><div><h3>Awareness Through Art</h3><p>Stories of resilience and advocacy are expressed through imagery, narrative, and collective memory.</p></div></div>
+            </div>
+            <div class="issue-cards">
+                <div class="issue-card fade-up"><h4>Education</h4><p>Community education centers on language revitalization, cultural training, and generational knowledge transfer.</p></div>
+                <div class="issue-card fade-up"><h4>Health</h4><p>Access to holistic care, traditional healing, and mental wellness is essential to community longevity.</p></div>
+                <div class="issue-card fade-up"><h4>Rights</h4><p>Land rights, legal recognition, and political representation remain core issues in the modern Indigenous movement.</p></div>
+            </div>
+            <div class="callout fade-up"><h4>Supporting the Future</h4><p>Advocacy and awareness are the path to preserving heritage, strengthening communities, and honoring Indigenous sovereignty in a modern world.</p></div>
+        </section>
+
+        <section id="issues-reflection" class="section">
+            <div class="section-title">Issues Reflection</div>
+            <div class="section-divider"></div>
+            <p class="section-text">When systemic issues are acknowledged and addressed, communities can move toward justice and healing. This reflection emphasizes the importance of listening, learning, and acting together to support Indigenous futures.</p>
+        </section>
+
+        <section id="references" class="references fade-up">
+            <h2>References</h2>
+            <ul class="references-list">
+                <li><strong>Reference 01</strong> <a href="https://groupmindorawan.wordpress.com/2015/03/10/government-politics/#:~:text=Hanunoo%20Mangyan%20society%20is%20characterized,even%20of%20a%20jural%20sort." target="_blank" rel="noopener">groupmindorawan.wordpress.com/2015/03/10/government-politics</a></li>
+                <li><strong>Reference 02</strong> <a href="https://www.facebook.com/PHinEgypt/posts/-hanunuo-mangyan-true-pure-genuine-the-hanunuo-proudly-carry-a-name-that-means-t/1131051435878782/" target="_blank" rel="noopener">www.facebook.com/PHinEgypt/posts/-hanunuo-mangyan-true-pure-genuine-the-hanunuo-proudly-carry-a-name-that-means-t/1131051435878782/</a></li>
+                <li><strong>Reference 03</strong> <a href="https://www.hanunoo-mangyan.org/" target="_blank" rel="noopener">www.hanunoo-mangyan.org/</a></li>
+                <li><strong>Reference 04</strong> <a href="https://www.searca.org/pubs/abstracts-theses-dissertations/database/view?absid=135#:~:text=Results%20of%20the%20study%20showed,multistorey%20farming%2C%20and%20home%20gardens." target="_blank" rel="noopener">www.searca.org/pubs/abstracts-theses-dissertations/database/view?absid=135#:~:text=Results%20of%20the%20study%20showed,multistorey%20farming%2C%20and%20home%20gardens.</a></li>
+                <li><strong>Reference 05</strong> <a href="https://mangyan.org/content/hanunuo#:~:text=Community%20Structure%20and%20Social%20Values,on%20wisdom%20rather%20than%20coercion." target="_blank" rel="noopener">mangyan.org/content/hanunuo#:~:text=Community%20Structure%20and%20Social%20Values,on%20wisdom%20rather%20than%20coercion.</a></li>
+                <li><strong>Reference 06</strong> <a href="https://mangyan.org/galleries/images/8" target="_blank" rel="noopener">mangyan.org/galleries/images/8</a></li>
+                <li><strong>Reference 07</strong> <a href="#">Placeholder for citation or source text.</a></li>
+                <li><strong>Reference 08</strong> <a href="#">Placeholder for citation or source text.</a></li>
+                <li><strong>Reference 09</strong> <a href="#">Placeholder for citation or source text.</a></li>
+            </ul>
+            <p class="references-note">Indigenous Peoples of the Philippines.</p>
+        </section>
+
+        <div class="signature fade-up">@Rabacal, Chzarleth joy A. BSFT</div>
+    </div>
+        <div class="scroll-progress"><div class="progress-bar"></div></div>
+
+    <div class="modal" id="previewModal">
+        <div class="modal-close" id="modalClose">X</div>
+        <img id="modalImage" src="" alt="Preview">
+    </div>
+    <div class="card-detail-modal" id="cardDetailModal">
+        <div class="card-detail-panel">
+            <div class="modal-close" id="cardDetailClose">x</div>
+            <img class="card-detail-image" id="cardDetailImage" src="" alt="" />
+            <div class="card-detail-title"></div>
+            <div class="card-detail-copy"></div>
+        </div>
+    </div>
+
+    <script>
+        const navbar = document.getElementById('navbar');
+        const progressBar = document.querySelector('.scroll-progress .progress-bar');
+        const parallaxItems = document.querySelectorAll('.parallax');
+
+        function updateScrollState() {
+            if (window.scrollY > 70) navbar.classList.add('scrolled'); else navbar.classList.remove('scrolled');
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercent = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+            if (progressBar) progressBar.style.height = `${Math.min(100, Math.max(0, scrollPercent))}%`;
+            parallaxItems.forEach(item => {
+                const rect = item.getBoundingClientRect();
+                const offsetValue = ((rect.top - window.innerHeight * 0.5) * 0.02).toFixed(2);
+                item.style.setProperty('--parallax', `${offsetValue}px`);
+            });
+        }
+
+        window.addEventListener('scroll', updateScrollState, { passive: true });
+        window.addEventListener('resize', updateScrollState);
+        updateScrollState();
+
+        const slides = document.querySelectorAll('.hero-slide .slide');
+        let heroIndex = 0;
+        function showHero(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.toggle('active', i === index);
+            });
+        }
+        setInterval(() => { heroIndex = (heroIndex + 1) % slides.length; showHero(heroIndex); }, 6000);
+
+        const fadeBlocks = document.querySelectorAll('.fade-up');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, { threshold: 0.2 });
+        fadeBlocks.forEach(block => observer.observe(block));
+
+        const cardDetailModal = document.getElementById('cardDetailModal');
+        const cardDetailTitle = cardDetailModal.querySelector('.card-detail-title');
+        const cardDetailCopy = cardDetailModal.querySelector('.card-detail-copy');
+        const cardDetailImage = document.getElementById('cardDetailImage');
+        const cardDetailClose = document.getElementById('cardDetailClose');
+        const galleryItems = document.querySelectorAll('.masonry-item');
+        const modal = document.getElementById('previewModal');
+        const modalImage = document.getElementById('modalImage');
+        galleryItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const title = item.dataset.title || '';
+                const copy = item.dataset.copy || '';
+                const imageSrc = item.dataset.src || item.querySelector('img')?.src || '';
+                if (title) {
+                    cardDetailTitle.textContent = title;
+                    cardDetailCopy.textContent = copy;
+                    cardDetailImage.src = imageSrc;
+                    cardDetailImage.alt = title;
+                    cardDetailImage.style.display = 'block';
+                    cardDetailModal.classList.add('active');
+                } else {
+                    modalImage.src = imageSrc;
+                    modal.classList.add('active');
+                }
+            });
+        });
+        document.getElementById('modalClose').addEventListener('click', () => modal.classList.remove('active'));
+        modal.addEventListener('click', (event) => { if (event.target === modal) modal.classList.remove('active'); });
+
+        const clickCards = document.querySelectorAll('.social-card, .economy-card, .religion-card, .issue-card, .process-step, .timeline-item, .timeline-point, .data-viz-card');
+
+        clickCards.forEach(card => {
+            card.style.cursor = 'pointer';
+            card.addEventListener('click', () => {
+                let title = card.dataset.title || '';
+                let copy = card.dataset.copy || '';
+                let imageSrc = card.dataset.photo || '';
+                const titleEl = card.querySelector('h4, h5, h3');
+                const descEl = card.querySelector('p');
+                const imgEl = card.querySelector('img');
+                if (!title && titleEl) title = titleEl.textContent || '';
+                if (!copy && descEl) copy = descEl.textContent || '';
+                if (!imageSrc && imgEl) imageSrc = imgEl.src || '';
+                if (!title) return;
+                cardDetailTitle.textContent = title;
+                cardDetailCopy.textContent = copy;
+                if (imageSrc) {
+                    cardDetailImage.src = imageSrc;
+                    cardDetailImage.alt = title;
+                    cardDetailImage.style.display = 'block';
+                } else {
+                    cardDetailImage.style.display = 'none';
+                }
+                cardDetailModal.classList.add('active');
+            });
+        });
+
+        cardDetailClose.addEventListener('click', () => cardDetailModal.classList.remove('active'));
+        cardDetailModal.addEventListener('click', (event) => { if (event.target === cardDetailModal) cardDetailModal.classList.remove('active'); });
+
+    </script>
+</body>
+</html>
